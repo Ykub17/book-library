@@ -10,6 +10,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import mate.academy.booklibrary.dto.BookDtoWithoutCategoryIds;
 import mate.academy.booklibrary.dto.CategoryDto;
+import mate.academy.booklibrary.dto.CategoryRequestDto;
 import mate.academy.booklibrary.service.CategoryService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -64,9 +65,9 @@ public class CategoryController {
             @ApiResponse(responseCode = "400", description = "Invalid category data")
     })
     public CategoryDto create(
-            @Valid @RequestBody CategoryDto categoryDto
+            @Valid @RequestBody CategoryRequestDto categoryRequestDto
     ) {
-        return categoryService.save(categoryDto);
+        return categoryService.save(categoryRequestDto);
     }
 
     @PutMapping("/{id}")
@@ -79,9 +80,9 @@ public class CategoryController {
     public CategoryDto update(
             @Parameter(description = "Category ID", example = "1")
             @PathVariable Long id,
-            @Valid @RequestBody CategoryDto categoryDto
+            @Valid @RequestBody CategoryRequestDto categoryRequestDto
     ) {
-        return categoryService.update(id, categoryDto);
+        return categoryService.update(id, categoryRequestDto);
     }
 
     @DeleteMapping("/{id}")
@@ -117,4 +118,3 @@ public class CategoryController {
         return categoryService.getBooksByCategoryId(id, pageable);
     }
 }
-

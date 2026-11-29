@@ -4,6 +4,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import mate.academy.booklibrary.dto.BookDtoWithoutCategoryIds;
 import mate.academy.booklibrary.dto.CategoryDto;
+import mate.academy.booklibrary.dto.CategoryRequestDto;
 import mate.academy.booklibrary.exception.EntityNotFoundException;
 import mate.academy.booklibrary.mapper.BookMapper;
 import mate.academy.booklibrary.mapper.CategoryMapper;
@@ -42,22 +43,21 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public CategoryDto save(CategoryDto categoryDto) {
-        Category category = categoryMapper.toModel(categoryDto);
+    public CategoryDto save(CategoryRequestDto categoryRequestDto) {
+        Category category = categoryMapper.toModel(categoryRequestDto);
 
         Category savedCategory = categoryRepository.save(category);
         return categoryMapper.toDto(savedCategory);
     }
 
     @Override
-    public CategoryDto update(Long id, CategoryDto categoryDto) {
+    public CategoryDto update(Long id, CategoryRequestDto categoryRequestDto) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Category not found with id: " + id
                 ));
 
-        category.setName(categoryDto.getName());
-        category.setDescription(categoryDto.getDescription());
+        categoryMapper.updateCategoryFromDto(categoryRequestDto, category);
 
         Category updatedCategory = categoryRepository.save(category);
         return categoryMapper.toDto(updatedCategory);
@@ -88,4 +88,3 @@ public class CategoryServiceImpl implements CategoryService {
                 .map(bookMapper::toDtoWithoutCategories);
     }
 }
-

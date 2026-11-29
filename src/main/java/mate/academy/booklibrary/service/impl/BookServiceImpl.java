@@ -80,10 +80,6 @@ public class BookServiceImpl implements BookService {
     private Set<Category> getCategories(List<Long> categoryIds) {
         Set<Category> categories = new HashSet<>();
 
-        if (categoryIds == null) {
-            return categories;
-        }
-
         for (Long categoryId : categoryIds) {
             Category category = categoryRepository.findById(categoryId)
                     .orElseThrow(() -> new EntityNotFoundException(
