@@ -12,8 +12,10 @@ import mate.academy.booklibrary.exception.RegistrationException;
 import mate.academy.booklibrary.mapper.UserMapper;
 import mate.academy.booklibrary.model.Role;
 import mate.academy.booklibrary.model.RoleName;
+import mate.academy.booklibrary.model.ShoppingCart;
 import mate.academy.booklibrary.model.User;
 import mate.academy.booklibrary.repository.RoleRepository;
+import mate.academy.booklibrary.repository.ShoppingCartRepository;
 import mate.academy.booklibrary.repository.UserRepository;
 import mate.academy.booklibrary.security.JwtUtil;
 import mate.academy.booklibrary.service.AuthenticationService;
@@ -33,6 +35,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final ShoppingCartRepository shoppingCartRepository;
 
     @Override
     public UserResponseDto register(UserRegistrationRequestDto request)
@@ -54,6 +57,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         user.setRoles(Set.of(userRole));
 
         User savedUser = userRepository.save(user);
+
+        ShoppingCart shoppingCart = new ShoppingCart();
+        shoppingCart.setUser(savedUser);
+        shoppingCartRepository.save(shoppingCart);
 
         return userMapper.toDto(savedUser);
     }
