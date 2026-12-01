@@ -10,10 +10,10 @@ import lombok.Setter;
 public class AddToCartRequestDto {
 
     @NotNull
+    @Positive
     private Long bookId;
 
-    @NotNull
     @Positive
-    private Integer quantity;
+    private int quantity;
 }
 

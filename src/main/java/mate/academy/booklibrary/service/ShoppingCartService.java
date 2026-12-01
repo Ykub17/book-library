@@ -7,6 +7,8 @@ import mate.academy.booklibrary.model.User;
 
 public interface ShoppingCartService {
 
+    void createShoppingCart(User user);
+
     ShoppingCartDto getCart(User user);
 
     ShoppingCartDto addToCart(User user, AddToCartRequestDto requestDto);
@@ -19,4 +21,3 @@ public interface ShoppingCartService {
 
     void removeCartItem(User user, Long cartItemId);
 }
-

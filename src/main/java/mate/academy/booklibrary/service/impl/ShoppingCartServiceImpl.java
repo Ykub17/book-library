@@ -97,4 +97,11 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                         ))
         );
     }
+
+    @Override
+    public void createShoppingCart(User user) {
+        ShoppingCart shoppingCart = new ShoppingCart();
+        shoppingCart.setUser(user);
+        shoppingCartRepository.save(shoppingCart);
+    }
 }

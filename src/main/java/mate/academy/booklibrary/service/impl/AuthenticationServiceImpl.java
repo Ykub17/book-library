@@ -12,13 +12,12 @@ import mate.academy.booklibrary.exception.RegistrationException;
 import mate.academy.booklibrary.mapper.UserMapper;
 import mate.academy.booklibrary.model.Role;
 import mate.academy.booklibrary.model.RoleName;
-import mate.academy.booklibrary.model.ShoppingCart;
 import mate.academy.booklibrary.model.User;
 import mate.academy.booklibrary.repository.RoleRepository;
-import mate.academy.booklibrary.repository.ShoppingCartRepository;
 import mate.academy.booklibrary.repository.UserRepository;
 import mate.academy.booklibrary.security.JwtUtil;
 import mate.academy.booklibrary.service.AuthenticationService;
+import mate.academy.booklibrary.service.ShoppingCartService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -29,13 +28,14 @@ import org.springframework.stereotype.Service;
 @Transactional
 @RequiredArgsConstructor
 public class AuthenticationServiceImpl implements AuthenticationService {
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
-    private final ShoppingCartRepository shoppingCartRepository;
+    private final ShoppingCartService shoppingCartService;
 
     @Override
     public UserResponseDto register(UserRegistrationRequestDto request)
@@ -58,9 +58,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         User savedUser = userRepository.save(user);
 
-        ShoppingCart shoppingCart = new ShoppingCart();
-        shoppingCart.setUser(savedUser);
-        shoppingCartRepository.save(shoppingCart);
+        shoppingCartService.createShoppingCart(savedUser);
 
         return userMapper.toDto(savedUser);
     }
@@ -82,3 +80,4 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         return response;
     }
 }
+
