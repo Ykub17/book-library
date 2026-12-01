@@ -17,6 +17,7 @@ import mate.academy.booklibrary.repository.RoleRepository;
 import mate.academy.booklibrary.repository.UserRepository;
 import mate.academy.booklibrary.security.JwtUtil;
 import mate.academy.booklibrary.service.AuthenticationService;
+import mate.academy.booklibrary.service.ShoppingCartService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -27,12 +28,14 @@ import org.springframework.stereotype.Service;
 @Transactional
 @RequiredArgsConstructor
 public class AuthenticationServiceImpl implements AuthenticationService {
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final ShoppingCartService shoppingCartService;
 
     @Override
     public UserResponseDto register(UserRegistrationRequestDto request)
@@ -55,6 +58,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         User savedUser = userRepository.save(user);
 
+        shoppingCartService.createShoppingCart(savedUser);
+
         return userMapper.toDto(savedUser);
     }
 
@@ -75,3 +80,4 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         return response;
     }
 }
+

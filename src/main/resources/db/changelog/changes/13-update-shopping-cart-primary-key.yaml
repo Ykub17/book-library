@@ -1,0 +1,47 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 13-update-shopping-cart-primary-key
+      author: aroslav
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: cart_items
+            constraintName: fk_cart_items_shopping_cart
+
+        - dropForeignKeyConstraint:
+            baseTableName: shopping_carts
+            constraintName: fk_shopping_carts_user
+
+        - sql:
+            sql: |
+              UPDATE cart_items ci
+              JOIN shopping_carts sc ON ci.shopping_cart_id = sc.id
+              SET ci.shopping_cart_id = sc.user_id;
+
+        - sql:
+            sql: |
+              UPDATE shopping_carts SET id = -user_id;
+              UPDATE shopping_carts SET id = -id;
+
+        - dropColumn:
+            tableName: shopping_carts
+            columnName: user_id
+
+        - sql:
+            sql: |
+              ALTER TABLE shopping_carts MODIFY id BIGINT NOT NULL;
+
+        - addForeignKeyConstraint:
+            baseTableName: shopping_carts
+            baseColumnNames: id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_shopping_carts_user
+
+        - addForeignKeyConstraint:
+            baseTableName: cart_items
+            baseColumnNames: shopping_cart_id
+            referencedTableName: shopping_carts
+            referencedColumnNames: id
+            constraintName: fk_cart_items_shopping_cart
+
