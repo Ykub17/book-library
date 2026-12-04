@@ -1,4 +1,3 @@
-
 name: Java CI
 
 on:
@@ -13,12 +12,12 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: "Yarik2008*"
+          MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: book_library
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pYarik2008*"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -35,4 +34,8 @@ jobs:
           cache: maven
 
       - name: Build with Maven
+        env:
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/book_library
+          MYSQLDB_USER: root
+          MYSQLDB_PASSWORD: root
         run: mvn --batch-mode --update-snapshots verify
