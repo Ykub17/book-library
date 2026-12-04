@@ -38,4 +38,6 @@ jobs:
           SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/book_library
           MYSQLDB_USER: root
           MYSQLDB_PASSWORD: root
+          JWT_SECRET: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+          JWT_EXPIRATION: 900000
         run: mvn --batch-mode --update-snapshots verify
