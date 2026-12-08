@@ -11,10 +11,29 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Testcontainers
 class BookRepositoryTest {
+    @Container
+    static final MySQLContainer<?> MYSQL =
+            new MySQLContainer<>("mysql:8.0.46")
+                    .withDatabaseName("book_library")
+                    .withUsername("test")
+                    .withPassword("test");
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
+        registry.add("spring.datasource.username", MYSQL::getUsername);
+        registry.add("spring.datasource.password", MYSQL::getPassword);
+    }
 
     @Autowired
     private BookRepository bookRepository;
@@ -22,7 +41,6 @@ class BookRepositoryTest {
     @Test
     void findAll_returnsAllBooks() {
         Book book = createBook("9781234567890", "Test Book");
-
         bookRepository.save(book);
 
         List<Book> books = bookRepository.findAll();
@@ -34,9 +52,7 @@ class BookRepositoryTest {
     @Test
     void findAllByCategoriesId_returnsEmptyPageWhenCategoryDoesNotExist() {
         Page<Book> result = bookRepository.findAllByCategoriesId(
-                999L,
-                PageRequest.of(0, 10)
-        );
+                999L, PageRequest.of(0, 10));
 
         assertThat(result).isEmpty();
     }
@@ -52,3 +68,4 @@ class BookRepositoryTest {
         return book;
     }
 }
+

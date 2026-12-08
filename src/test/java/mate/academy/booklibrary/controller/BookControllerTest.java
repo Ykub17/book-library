@@ -1,84 +1,81 @@
 package mate.academy.booklibrary.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import mate.academy.booklibrary.dto.BookDto;
-import mate.academy.booklibrary.dto.CreateBookRequestDto;
-import mate.academy.booklibrary.dto.UpdateBookRequestDto;
-import mate.academy.booklibrary.service.BookService;
+import mate.academy.booklibrary.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
 
-@ExtendWith(MockitoExtension.class)
-class BookControllerTest {
-    @Mock
-    private BookService bookService;
-    @InjectMocks
-    private BookController bookController;
+@SpringBootTest
+@AutoConfigureMockMvc
+class BookControllerTest extends AbstractIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
 
     @Test
-    void getAll_returnsBooks() {
-        Pageable pageable = Pageable.unpaged();
-        Page<BookDto> expected = Page.empty(pageable);
-
-        when(bookService.getAll(pageable)).thenReturn(expected);
-
-        Page<BookDto> actual = bookController.getAll(pageable);
-
-        assertEquals(expected, actual);
-        verify(bookService).getAll(pageable);
+    @WithMockUser(roles = "USER")
+    void getAll_returnsOk() throws Exception {
+        mockMvc.perform(get("/books"))
+                .andExpect(status().isOk());
     }
 
     @Test
-    void getBookById_returnsBook() {
-        BookDto expected = new BookDto();
-
-        when(bookService.getBookById(1L)).thenReturn(expected);
-
-        BookDto actual = bookController.getBookById(1L);
-
-        assertEquals(expected, actual);
-        verify(bookService).getBookById(1L);
+    @WithMockUser(roles = "USER")
+    void getBookById_notFound() throws Exception {
+        mockMvc.perform(get("/books/999999"))
+                .andExpect(status().isNotFound());
     }
 
     @Test
-    void createBook_returnsCreatedBook() {
-        CreateBookRequestDto request = new CreateBookRequestDto();
-        BookDto expected = new BookDto();
-
-        when(bookService.createBook(request)).thenReturn(expected);
-
-        BookDto actual = bookController.createBook(request);
-
-        assertEquals(expected, actual);
-        verify(bookService).createBook(request);
+    @WithMockUser(roles = "ADMIN")
+    void createBook_invalidRequest_returnsBadRequest() throws Exception {
+        mockMvc.perform(post("/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
-    void deleteBook_deletesBook() {
-        bookController.deleteBook(1L);
-
-        verify(bookService).deleteBook(1L);
+    @WithMockUser(roles = "USER")
+    void createBook_withoutAdminRole_returnsForbidden() throws Exception {
+        mockMvc.perform(post("/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title": "Test Book",
+                                    "author": "Test Author",
+                                    "isbn": "9781234567890",
+                                    "price": 19.99,
+                                    "categoryIds": [1]
+                                }
+                                """))
+                .andExpect(status().isForbidden());
     }
 
     @Test
-    void updateBook_returnsUpdatedBook() {
-        UpdateBookRequestDto request = new UpdateBookRequestDto();
-        BookDto expected = new BookDto();
+    @WithMockUser(roles = "ADMIN")
+    void deleteBook_notFound() throws Exception {
+        mockMvc.perform(delete("/books/999999"))
+                .andExpect(status().isNotFound());
+    }
 
-        when(bookService.updateBook(1L, request)).thenReturn(expected);
-
-        BookDto actual = bookController.updateBook(1L, request);
-
-        assertEquals(expected, actual);
-        verify(bookService).updateBook(1L, request);
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateBook_invalidRequest_returnsBadRequest() throws Exception {
+        mockMvc.perform(put("/books/999999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 }
 

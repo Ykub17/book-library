@@ -1,99 +1,85 @@
 package mate.academy.booklibrary.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.List;
-import mate.academy.booklibrary.dto.BookDtoWithoutCategoryIds;
-import mate.academy.booklibrary.dto.CategoryDto;
-import mate.academy.booklibrary.dto.CategoryRequestDto;
-import mate.academy.booklibrary.service.CategoryService;
+import mate.academy.booklibrary.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
 
-@ExtendWith(MockitoExtension.class)
-class CategoryControllerTest {
-    @Mock
-    private CategoryService categoryService;
-    @InjectMocks
-    private CategoryController categoryController;
+@SpringBootTest
+@AutoConfigureMockMvc
+class CategoryControllerTest extends AbstractIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
 
     @Test
-    void getAll_returnsCategories() {
-        List<CategoryDto> expected = List.of(new CategoryDto());
-
-        when(categoryService.findAll()).thenReturn(expected);
-
-        List<CategoryDto> actual = categoryController.getAll();
-
-        assertEquals(expected, actual);
-        verify(categoryService).findAll();
+    @WithMockUser(roles = "USER")
+    void getAll_returnsOk() throws Exception {
+        mockMvc.perform(get("/categories"))
+                .andExpect(status().isOk());
     }
 
     @Test
-    void getById_returnsCategory() {
-        CategoryDto expected = new CategoryDto();
-
-        when(categoryService.getById(1L)).thenReturn(expected);
-
-        CategoryDto actual = categoryController.getById(1L);
-
-        assertEquals(expected, actual);
-        verify(categoryService).getById(1L);
+    @WithMockUser(roles = "USER")
+    void getById_notFound() throws Exception {
+        mockMvc.perform(get("/categories/999999"))
+                .andExpect(status().isNotFound());
     }
 
     @Test
-    void create_returnsCreatedCategory() {
-        CategoryRequestDto request = new CategoryRequestDto();
-        CategoryDto expected = new CategoryDto();
-
-        when(categoryService.save(request)).thenReturn(expected);
-
-        CategoryDto actual = categoryController.create(request);
-
-        assertEquals(expected, actual);
-        verify(categoryService).save(request);
+    @WithMockUser(roles = "ADMIN")
+    void create_invalidRequest_returnsBadRequest() throws Exception {
+        mockMvc.perform(post("/categories")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
-    void update_returnsUpdatedCategory() {
-        CategoryRequestDto request = new CategoryRequestDto();
-        CategoryDto expected = new CategoryDto();
-
-        when(categoryService.update(1L, request)).thenReturn(expected);
-
-        CategoryDto actual = categoryController.update(1L, request);
-
-        assertEquals(expected, actual);
-        verify(categoryService).update(1L, request);
+    @WithMockUser(roles = "USER")
+    void create_withoutAdminRole_returnsForbidden() throws Exception {
+        mockMvc.perform(post("/categories")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name": "Fantasy",
+                                    "description": "Fantasy books"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
     }
 
     @Test
-    void delete_deletesCategory() {
-        categoryController.delete(1L);
-
-        verify(categoryService).deleteById(1L);
+    @WithMockUser(roles = "ADMIN")
+    void update_invalidRequest_returnsBadRequest() throws Exception {
+        mockMvc.perform(put("/categories/999999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
-    void getBooksByCategoryId_returnsBooks() {
-        Pageable pageable = Pageable.unpaged();
-        Page<BookDtoWithoutCategoryIds> expected = Page.empty(pageable);
+    @WithMockUser(roles = "ADMIN")
+    void delete_notFound() throws Exception {
+        mockMvc.perform(delete("/categories/999999"))
+                .andExpect(status().isNotFound());
+    }
 
-        when(categoryService.getBooksByCategoryId(1L, pageable))
-                .thenReturn(expected);
-
-        Page<BookDtoWithoutCategoryIds> actual =
-                categoryController.getBooksByCategoryId(1L, pageable);
-
-        assertEquals(expected, actual);
-        verify(categoryService).getBooksByCategoryId(1L, pageable);
+    @Test
+    @WithMockUser(roles = "USER")
+    void getBooksByCategoryId_notFound() throws Exception {
+        mockMvc.perform(get("/categories/999999/books"))
+                .andExpect(status().isNotFound());
     }
 }
 
