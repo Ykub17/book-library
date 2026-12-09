@@ -2,15 +2,11 @@ package mate.academy.booklibrary;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MySQLContainer;
 
 public abstract class AbstractIntegrationTest {
 
-    protected static final MySQLContainer<?> MYSQL =
-            new MySQLContainer<>("mysql:8.0.46")
-                    .withDatabaseName("book_library")
-                    .withUsername("test")
-                    .withPassword("test");
+    protected static final CustomMySqlContainer MYSQL =
+            CustomMySqlContainer.getInstance();
 
     static {
         MYSQL.start();
