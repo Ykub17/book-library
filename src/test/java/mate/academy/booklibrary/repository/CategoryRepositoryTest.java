@@ -31,6 +31,8 @@ class CategoryRepositoryTest extends AbstractIntegrationTest {
 
     @Test
     void findAll_returnsAllCategories() {
+        long initialCount = categoryRepository.count();
+
         Category category = new Category();
         category.setName("Science");
         category.setDescription("Science books");
@@ -38,7 +40,9 @@ class CategoryRepositoryTest extends AbstractIntegrationTest {
 
         List<Category> categories = categoryRepository.findAll();
 
-        assertThat(categories).hasSize(1);
-        assertThat(categories.get(0).getName()).isEqualTo("Science");
+        assertThat(categories).hasSize((int) initialCount + 1);
+        assertThat(categories)
+                .extracting(Category::getName)
+                .contains("Science");
     }
 }
